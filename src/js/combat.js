@@ -1,5 +1,5 @@
 import { gameState, wizardState } from './state.js';
-import { playSound } from './audio.js';
+import { playSound, SOUNDS } from './audio.js';
 import { Operative, Weapon, translateRule } from './models.js';
 import {
   getEnemyFaction, getDiceClass, getCpForFaction, setCpForFaction,
@@ -139,7 +139,7 @@ export function openModal() {
 }
 
 export function closeModal() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   document.getElementById('combat-modal').style.display = 'none';
   if (releaseFocusTrap) releaseFocusTrap();
   skipDiceAnimation = false;
@@ -149,23 +149,23 @@ export function closeModal() {
 }
 
 export function nextModalStep() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
 
   if (wizardState.actionType === 'shoot') {
     if (wizardState.step === 3) {
       if (!wizardState.inRangeAndVisible) {
-        playSound('alert');
+        playSound(SOUNDS.ALERT);
         if (showToast) showToast('目标不可见或超出武器射程，无法进行射击行动！', 'error');
         return;
       }
       if (wizardState.inCoverConcealed) {
-        playSound('alert');
+        playSound(SOUNDS.ALERT);
         if (showToast) showToast('目标处于隐蔽状态且在掩体中，无法对其进行射击 (L185)！', 'error');
         return;
       }
       // L111: 特工在敌方控制范围内时不能射击
       if (wizardState.enemyInControlRange) {
-        playSound('alert');
+        playSound(SOUNDS.ALERT);
         if (showToast) showToast('有敌方特工处于你的控制范围内，无法进行射击行动 (L111)！', 'error');
         return;
       }
@@ -205,12 +205,12 @@ export function nextModalStep() {
       }
     if (wizardState.step === 3) {
       if (!wizardState.inMeleeRange) {
-        playSound('alert');
+        playSound(SOUNDS.ALERT);
         if (showToast) showToast('目标必须在 1 英寸（1🔺）交战距离内，才能进行近战搏斗！', 'error');
         return;
       }
       if (wizardState.hasFallenBack) {
-        playSound('alert');
+        playSound(SOUNDS.ALERT);
         if (showToast) showToast('已执行退却的特工，本回合无法执行格斗动作！', 'error');
         return;
       }
@@ -231,13 +231,13 @@ export function nextModalStep() {
 // ==========================================
 
 export function openShootWizard() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const op = gameState.activeAgent;
   if (!op) return;
   // L15/L111: 隐蔽单位不能射击，除非携带 Silent 武器 (L239)
   const hasSilentWeapon = op.weapons.some(w => w.hasRule && w.hasRule('Silent'));
   if (op.hasConceal && !hasSilentWeapon) {
-    playSound('alert');
+    playSound(SOUNDS.ALERT);
     if (showToast) showToast('隐蔽单位不能射击 (需先切为交战，或携带 Silent 武器)！', 'error');
     return;
   }
@@ -781,19 +781,19 @@ export function renderShootStep() {
 }
 
 export function selectShootDefender(opId) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   wizardState.defender = gameState.operatives.find(o => o.id === opId);
   renderShootStep();
 }
 
 export function selectShootWeapon(idx) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   wizardState.weapon = wizardState.attacker.weapons.filter(w => w.isRanged)[idx];
   renderShootStep();
 }
 
 export function setQA(prop, val) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   wizardState[prop] = val;
   if (wizardState.actionType === 'fight') {
     renderFightStep();
@@ -864,7 +864,7 @@ export function rollAttackDice() {
 
   // 2. 滚动起手特效与声音
   ui.triggerCombatVisual("🔥 OPEN FIRE!", "shoot");
-  playSound('shoot');
+  playSound(SOUNDS.SHOOT);
 
   // 3. 顺序停下 (逐个确定点数并播放音效)
   const finalRolls = [];
@@ -885,12 +885,12 @@ export function rollAttackDice() {
       const stepEffTs = wizardState.weapon.ts + (wizardState.attacker.isInjured ? 1 : 0);
       if (val === 6) {
         cube.classList.add('crit-dice');
-        playSound('crit');
+        playSound(SOUNDS.CRIT);
       } else if (val < stepEffTs) {
         cube.classList.add('fail-dice');
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       } else {
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       }
 
       currentSettleIndex++;
@@ -903,10 +903,10 @@ export function rollAttackDice() {
 
       const successes = wizardState.attackCrit + wizardState.attackNorm;
       if (successes === 0) {
-        playSound('epic_fail');
+        playSound(SOUNDS.EPIC_FAIL);
         ui.triggerCombatVisual("❌ ALL MISSED!", "normal");
       } else if (successes === totalAttacks || wizardState.attackCrit >= 2) {
-        playSound('epic_win');
+        playSound(SOUNDS.EPIC_WIN);
         ui.triggerCombatVisual("✨ EPIC SHOTS!", "shoot");
       }
 
@@ -958,7 +958,7 @@ export function renderAttackDiceView() {
 }
 
 export function rerollSingleAttackDice(idx) {
-  playSound('shoot');
+  playSound(SOUNDS.SHOOT);
   setCpForFaction(wizardState.attacker.faction, getCpForFaction(wizardState.attacker.faction) - 1);
   ui.updateScoresUI();
 
@@ -1148,7 +1148,7 @@ export function rollDefenseDice(dfCount) {
   pool.parentElement.appendChild(skipBtn);
 
   ui.triggerCombatVisual("🛡️ INCOMING FIRE!", "parry");
-  playSound('shoot');
+  playSound(SOUNDS.SHOOT);
 
   const finalRolls = [];
   let currentSettleIndex = 0;
@@ -1166,12 +1166,12 @@ export function rollDefenseDice(dfCount) {
 
       if (val === 6) {
         cube.classList.add('crit-dice');
-        playSound('crit');
+        playSound(SOUNDS.CRIT);
       } else if (val < wizardState.defender.sv) {
         cube.classList.add('fail-dice');
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       } else {
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       }
 
       currentSettleIndex++;
@@ -1186,10 +1186,10 @@ export function rollDefenseDice(dfCount) {
       const rolledCrits = finalRolls.filter(val => val === 6).length;
 
       if (rolledSaves === 0) {
-        playSound('epic_fail');
+        playSound(SOUNDS.EPIC_FAIL);
         ui.triggerCombatVisual("💀 DEFENSE BUSTED!", "normal");
       } else if (rolledSaves === dfCount || rolledCrits >= 2) {
-        playSound('epic_win');
+        playSound(SOUNDS.EPIC_WIN);
         ui.triggerCombatVisual("🛡️ SHIELD CLUTCH!", "deflect");
       }
 
@@ -1240,7 +1240,7 @@ export function renderDefenseDiceView(dfCount) {
 }
 
 export function rerollSingleDefenseDice(idx, dfCount) {
-  playSound('save');
+  playSound(SOUNDS.SAVE);
   setCpForFaction(wizardState.defender.faction, getCpForFaction(wizardState.defender.faction) - 1);
   ui.updateScoresUI();
 
@@ -1354,7 +1354,7 @@ export function parseManualDefense() {
 // ==========================================
 
 export function confirmShootResult(dmgPerAttack) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const attacker = wizardState.attacker;
   const defender = wizardState.defender;
 
@@ -1437,7 +1437,7 @@ export function confirmShootResult(dmgPerAttack) {
 // ==========================================
 
 export function openFightWizard() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const op = gameState.activeAgent;
   if (!op) return;
 
@@ -1474,14 +1474,14 @@ export function openFightWizard() {
 
 // Note: selectFightDefender is the same pattern as the shoot version but calls renderFightStep
 export function selectFightDefender(opId) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   wizardState.defender = gameState.operatives.find(o => o.id === opId);
   renderFightStep();
 }
 
 // Note: selectFightWeapon is the same pattern as the shoot version but calls renderFightStep
 export function selectFightWeapon(idx) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   wizardState.weapon = wizardState.attacker.weapons.filter(w => !w.isRanged)[idx];
   renderFightStep();
 }
@@ -1879,7 +1879,7 @@ export function rollMeleeDice() {
   if (meleeBody) meleeBody.appendChild(skipBtn);
 
   ui.triggerCombatVisual("⚔️ MELEE CLASH!", "shoot");
-  playSound('shoot');
+  playSound(SOUNDS.SHOOT);
 
   const finalAttRolls = [];
   const finalDefRolls = [];
@@ -1900,12 +1900,12 @@ export function rollMeleeDice() {
       const attEffTs = wizardState.weapon.ts + (wizardState.attacker.isInjured ? 1 : 0);
       if (val === 6) {
         cube.classList.add('crit-dice');
-        playSound('crit');
+        playSound(SOUNDS.CRIT);
       } else if (val < attEffTs) {
         cube.classList.add('fail-dice');
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       } else {
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       }
 
       attSettleIndex++;
@@ -1930,12 +1930,12 @@ export function rollMeleeDice() {
       const defEffTs = defMeleeWeapon.ts + (wizardState.defender.isInjured ? 1 : 0);
       if (val === 6) {
         cube.classList.add('crit-dice');
-        playSound('crit');
+        playSound(SOUNDS.CRIT);
       } else if (val < defEffTs) {
         cube.classList.add('fail-dice');
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       } else {
-        playSound('click');
+        playSound(SOUNDS.CLICK);
       }
 
       defSettleIndex++;
@@ -2040,7 +2040,7 @@ export function rerollMeleeDice(side) {
   const newVal = Math.floor(Math.random() * 6) + 1;
   const wasSuccess = newVal >= effectiveTs || newVal === 6;
 
-  playSound('crit');
+  playSound(SOUNDS.CRIT);
 
   // 更新原始投骰记录
   const originalRoll = side === 'attacker'
@@ -2240,7 +2240,7 @@ export function getShootDuelHeaderHtml() {
 
 export function chooseMeleeDice(side, idx) {
   if (side !== wizardState.meleeTurn) {
-    playSound('alert');
+    playSound(SOUNDS.ALERT);
     if (showToast) showToast('现在不属于你的近战分配回合！', 'warning');
     return;
   }
@@ -2370,7 +2370,7 @@ export function resolveMeleeChoice(action) {
       ui.updateActivePanel();
     }
 
-    playSound('heavy_strike');
+    playSound(SOUNDS.HEAVY_STRIKE);
     ui.triggerCombatVisual("-" + dmg + " Wounds", "strike");
   } else {
     // ---- Brutal 规则 ----
@@ -2382,7 +2382,7 @@ export function resolveMeleeChoice(action) {
       : wizardState.weapon;
     const opponentHasBrutal = opponentWeapon && opponentWeapon.hasRule && opponentWeapon.hasRule('Brutal');
     if (opponentHasBrutal && !dice.isCrit) {
-      playSound('alert');
+      playSound(SOUNDS.ALERT);
       if (showToast) showToast('残暴 (Brutal)：只能使用暴击骰格挡！', 'warning');
       return;
     }
@@ -2398,7 +2398,7 @@ export function resolveMeleeChoice(action) {
     }
 
     if (targetIdx === -1) {
-      playSound('alert');
+      playSound(SOUNDS.ALERT);
       if (showToast) showToast('没有合法的对方骰子可供格挡招架！', 'warning');
       return;
     }
@@ -2407,7 +2407,7 @@ export function resolveMeleeChoice(action) {
     opponentDiceList[targetIdx].used = true;
     const msg = `> ${side === 'attacker' ? '攻击方' : '防守方'} 执行格挡 (Parry)，消去对方一个骰子 [${opponentDiceList[targetIdx].val}]！<br>`;
     wizardState.meleeLogs += msg;
-    playSound('metal_clash');
+    playSound(SOUNDS.METAL_CLASH);
     ui.triggerCombatVisual("PARRY", "parry");
   }
 
@@ -2437,13 +2437,13 @@ export function resolveMeleeChoice(action) {
 }
 
 export function cancelMeleeChoice() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   wizardState.selectedMeleeDice = null;
   renderFightStep();
 }
 
 export function confirmFightResult() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const attacker = wizardState.attacker;
   const defender = wizardState.defender;
 
@@ -2493,7 +2493,7 @@ export function buildDiceKeypadHtml(inputId, label, maxDice) {
 }
 
 window.handleKeypadBtn = function(inputId, action) {
-  if (typeof playSound === 'function') playSound('click');
+  if (typeof playSound === 'function') playSound(SOUNDS.CLICK);
   const inputEl = document.getElementById(inputId);
   const displayEl = document.getElementById(`display-${inputId}`);
   if (!inputEl || !displayEl) return;

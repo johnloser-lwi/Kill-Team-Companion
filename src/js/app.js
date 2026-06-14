@@ -5,7 +5,7 @@
 import '../styles/main.css';
 
 import { gameState, wizardState, initUiCallbacks, hasUsableOperatives, GAG_MESSAGES } from './state.js';
-import { audioCtx, playSound } from './audio.js';
+import { audioCtx, playSound, SOUNDS } from './audio.js';
 import { Weapon, Operative, initModelCallbacks } from './models.js';
 import { SM_TEMPLATES, PM_TEMPLATES, LEG_TEMPLATES, RULE_TEXTS } from './constants.js';
 import { injectTemplates } from '../rules/faction.js';
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //          Global Roll Mode Toggle
 // ==========================================
 window.toggleRollMode = function() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   gameState.globalRollMode = gameState.globalRollMode === 'random' ? 'manual' : 'random';
   
   const btn = document.getElementById('btn-toggle-rollmode');

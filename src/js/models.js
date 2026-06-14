@@ -1,4 +1,4 @@
-import { playSound } from './audio.js';
+import { playSound, SOUNDS } from './audio.js';
 import { gameState } from './state.js';
 import { hasFactionTrait, getActivePloys, getFactionDisplayName } from '../rules/faction.js';
 
@@ -289,17 +289,17 @@ export class Operative {
         if (roll >= 4) {
           const reduced = attackDmg - 1;
           ui.addLog(`    -> 成功！伤害减免 1 点 (${attackDmg} -> ${reduced})`);
-          playSound('bubble');
+          playSound(SOUNDS.BUBBLE);
           actualDamage += reduced;
         } else {
           ui.addLog(`    -> 减免失败，受到全额 ${attackDmg} 点伤害。`);
           actualDamage += attackDmg;
-          playSound('flesh');
+          playSound(SOUNDS.FLESH);
         }
       }
     } else {
       actualDamage = totalIncoming;
-      if (actualDamage > 0) playSound('flesh');
+      if (actualDamage > 0) playSound(SOUNDS.FLESH);
     }
 
     const prevHp = this.wounds;

@@ -1,5 +1,5 @@
 import { gameState, wizardState, GAG_MESSAGES, hasUsableOperatives, switchSides, endTurningPoint, startCounteractActivation, skipCounteract } from './state.js';
-import { playSound } from './audio.js';
+import { playSound, SOUNDS } from './audio.js';
 import { SM_TEMPLATES, PM_TEMPLATES, LEG_TEMPLATES, RULE_TEXTS } from './constants.js';
 import { Weapon, Operative, translateRule } from './models.js';
 import {
@@ -389,7 +389,7 @@ export function updateBattlePanelNames() {
 }
 
 export function adjustScore(teamOrFaction, type, amount) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   if (type === 'cp') return; // CP 由规则自动管理, 不允许手动调整
   // Accept either 'sm'/'pm' (legacy) or a faction name
   let slot;
@@ -403,7 +403,7 @@ export function adjustScore(teamOrFaction, type, amount) {
 
 export function confirmReset() {
   showConfirmDialog('确定要重置当前对局吗？所有进度和选择将被清空。', () => {
-    playSound('click');
+    playSound(SOUNDS.CLICK);
     gameState.turningPoint = 1;
     gameState.phase = 'Initiative';
     gameState.teamFactions = { 0: 'Space Marine', 1: 'Plague Marine' };
@@ -580,7 +580,7 @@ function getTemplatesForSlot(slot) {
 
 // ---- Warrior 计数器: 增加 / 减少 ----
 export function incrementWarrior(slot, id) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const templates = getTemplatesForSlot(slot);
   const counts = selectedCounts[slot];
   const tmpl = templates.find(t => t.id === id);
@@ -608,7 +608,7 @@ export function incrementWarrior(slot, id) {
 }
 
 export function decrementWarrior(slot, id) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const counts = selectedCounts[slot];
   if (!counts[id] || counts[id] <= 0) return;
 
@@ -799,7 +799,7 @@ export function handleFactionChange(slot) {
 
 // ---- 通用 Toggle (leader 单选互斥; 非 warrior operator 上限检查) ----
 export function toggleSelect(slot, id) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const templates = getTemplatesForSlot(slot);
   const tmpl = templates.find(t => t.id === id);
   const cb = document.getElementById(`check-s${slot}-${id}`);
@@ -882,7 +882,7 @@ export function updateSelectionCounts() {
 }
 
 export function validateRostersAndDeploy() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
 
   // 收集 Team 0 选中的模板和数量（warrior 可 > 1）
   const team0Templates = getTemplatesForSlot(0);
@@ -921,25 +921,25 @@ export function validateRostersAndDeploy() {
 
   // 校验 Team 0
   if (team0Total !== 6) {
-    playSound('alert');
+    playSound(SOUNDS.ALERT);
     showToast(`${getFactionDisplayName(team0Faction)} 必须刚好选择 6 人！当前选择了 ${team0Total} 人。`, 'error');
     return;
   }
   if (team0LeaderCount !== 1) {
-    playSound('alert');
+    playSound(SOUNDS.ALERT);
     showToast(`${getFactionDisplayName(team0Faction)} 必须选择且仅选择 1 名队长！`, 'error');
     return;
   }
 
   // 校验 Team 1
   if (team1Total !== 6) {
-    playSound('alert');
+    playSound(SOUNDS.ALERT);
     showToast(`${getFactionDisplayName(team1Faction)} 必须刚好选择 6 人！当前选择了 ${team1Total} 人。`, 'error');
     return;
   }
   const team1LeaderCount = team1Entries.filter(e => e.tmpl.isLeader).reduce((s, e) => s + e.count, 0);
   if (team1LeaderCount !== 1) {
-    playSound('alert');
+    playSound(SOUNDS.ALERT);
     showToast(`${getFactionDisplayName(team1Faction)} 必须选择且仅选择 1 名队长！`, 'error');
     return;
   }
@@ -1163,7 +1163,7 @@ function showChapterTacticsSelection(teamSlot, onComplete) {
       op.chapterTactics = selected;
 
       addLog(`  - ${op.name}: ${selected.join(', ')}`);
-      playSound('click');
+      playSound(SOUNDS.CLICK);
       document.body.removeChild(overlay);
       selectForNextOp();
     });
@@ -1267,7 +1267,7 @@ function showMarksOfChaosSelection(teamSlot, onComplete) {
 
       const markName = MARKS_OF_CHAOS.find(m => m.id === mark)?.name || mark;
       addLog(`  - ${op.name}: ${markName}`);
-      playSound('click');
+      playSound(SOUNDS.CLICK);
       document.body.removeChild(overlay);
       selectForNextOp();
     });
@@ -1398,7 +1398,7 @@ export function renderOperatives() {
 // ==========================================
 
 export function toggleConceal(opId) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const op = gameState.operatives.find(o => o.id === opId);
   if (!op || op.isDead) return;
   // 规则 L57: 激活开始选定命令，执行首个行动后锁定
@@ -1418,7 +1418,7 @@ export function toggleConceal(opId) {
 
 // ---- 两步激活: 第一步 - 预选特工 ----
 export function selectOperative(opId) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const op = gameState.operatives.find(o => o.id === opId);
   if (!op || op.isDead || op.hasActed) return;
   if (gameState.phase !== 'Firefight' || gameState.activeTurnSlot !== op.teamSlot) return;
@@ -1444,14 +1444,14 @@ export function confirmActivation() {
 
 // ---- 取消预选 ----
 export function cancelSelection() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   gameState.pendingActivation = null;
   renderOperatives();
   updateActivePanel();
 }
 
 export function activateOperative(opId) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const op = gameState.operatives.find(o => o.id === opId);
   if (!op || op.isDead || op.hasActed) return;
 
@@ -1707,7 +1707,7 @@ export function updateActivePanel() {
 export function performMove() {
   const op = gameState.activeAgent;
   if (!op || op.apl < 1) return;
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   op.apl -= 1;
   op.actionsPerformed.push('Move');
   if (op.counteracting) {
@@ -1721,7 +1721,7 @@ export function performMove() {
 export function performCharge() {
   const op = gameState.activeAgent;
   if (!op || op.apl < 1) return;
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   op.apl -= 1;
   op.actionsPerformed.push('Charge');
   addLog(`  - ${op.name} 执行 [冲锋 (Charge)]，移动最多 ${op.currentMove + 2}" 并贴入敌方控制范围，消耗 1 APL。`);
@@ -1731,7 +1731,7 @@ export function performCharge() {
 export function performAdvance() {
   const op = gameState.activeAgent;
   if (!op || op.apl < 1) return;
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   op.apl -= 1;
   op.actionsPerformed.push('Advance');
   addLog(`  - ${op.name} 执行 [前进 (Advance)]，移动距离 +3" (总计 ${op.currentMove + 3}")，但本激活不能再射击/近战。`);
@@ -1741,7 +1741,7 @@ export function performAdvance() {
 export function performDash() {
   const op = gameState.activeAgent;
   if (!op || op.apl < 1) return;
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   op.apl -= 1;
   op.actionsPerformed.push('Dash');
   addLog(`  - ${op.name} 执行 [冲刺 (Dash)]，移动最多 3" (lite 规则，且不能攀爬)，本激活不能再射击/近战 (Heavy Dash-only 武器除外)。`);
@@ -1755,7 +1755,7 @@ export function performFallBack() {
     if (op) addLog(`  - ❌ ${op.name} APL 不足 (${op.apl}/2)，无法执行撤退 (Fall Back)。`);
     return;
   }
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   op.apl -= 2;
   op.actionsPerformed.push('FallBack');
   addLog(`  - ${op.name} 执行 [撤退 (Fall Back)]，脱离交战区域 (移动最多 ${op.currentMove}")，消耗 2 APL。本激活不能再射击/近战。`);
@@ -1763,7 +1763,7 @@ export function performFallBack() {
 }
 
 export function endActivation() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const op = gameState.activeAgent;
   if (!op) return;
 
@@ -1914,12 +1914,12 @@ export function showCounteractOverlay(slotOrFaction) {
 }
 
 export function selectCounteractOperative(opId) {
-  playSound('crit');
+  playSound(SOUNDS.CRIT);
   startCounteractActivation(opId);
 }
 
 export function skipCounteractAction() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   skipCounteract();
 }
 
@@ -1937,23 +1937,23 @@ export function rollInitiativeOverlay() {
   const team1DiceCls = getDiceClass(team1Faction);
   smDiceEl.innerHTML = `<div class="kt-dice-cube ${team0DiceCls} rolling">?</div>`;
   pmDiceEl.innerHTML = `<div class="kt-dice-cube ${team1DiceCls} rolling">?</div>`;
-  playSound('shoot');
+  playSound(SOUNDS.DICE_ROLL);
 
   // 顺序停下
   setTimeout(() => {
     const smVal = Math.floor(Math.random() * 6) + 1;
     smDiceEl.innerHTML = `<div class="kt-dice-cube ${team0DiceCls} ${smVal===6?'crit-dice':''}">${smVal}</div>`;
-    playSound('click');
-    if (smVal === 6) playSound('crit');
+    playSound(SOUNDS.CLICK);
+    if (smVal === 6) playSound(SOUNDS.CRIT);
 
     setTimeout(() => {
       const pmVal = Math.floor(Math.random() * 6) + 1;
       pmDiceEl.innerHTML = `<div class="kt-dice-cube ${team1DiceCls} ${pmVal===6?'crit-dice':''}">${pmVal}</div>`;
-      playSound('click');
-      if (pmVal === 6) playSound('crit');
+      playSound(SOUNDS.CLICK);
+      if (pmVal === 6) playSound(SOUNDS.CRIT);
 
       if (smVal === pmVal) {
-        playSound('alert');
+        playSound(SOUNDS.ALERT);
         document.getElementById('overlay-init-sm-val').textContent = `平局 [${smVal}]`;
         document.getElementById('overlay-init-pm-val').textContent = `平局 [${pmVal}]`;
         rollBtn.disabled = false;
@@ -1962,7 +1962,7 @@ export function rollInitiativeOverlay() {
       } else {
         const winner = smVal > pmVal ? team0Faction : team1Faction;
         const winnerCN = getFactionDisplayName(winner);
-        playSound('crit');
+        playSound(SOUNDS.CRIT);
 
         // 隐藏掷骰按钮 (结果已确定)
         rollBtn.style.display = 'none';
@@ -1995,7 +1995,7 @@ export function rollInitiativeOverlay() {
 
 // ---- 两步首发选择: 第一步 - 高亮选中 ----
 export function selectTurnOrder(slot) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const faction = gameState.teamFactions[slot];
 
   // 高亮选中按钮
@@ -2035,7 +2035,7 @@ export function confirmTurnOrder() {
   const slot = parseInt(slotStr);
   const faction = gameState.teamFactions[slot];
 
-  playSound('crit');
+  playSound(SOUNDS.CRIT);
   gameState.initiativeSlot = slot;
   gameState.initiative = faction;
   gameState.activeTurnSlot = slot;
@@ -2149,12 +2149,12 @@ export function buyPloy(teamOrFaction) {
   }
 
   if (activePloys.includes(ployId)) {
-    playSound('click');
+    playSound(SOUNDS.CLICK);
     setActivePloys(faction, []);
     setCpForFaction(faction, getCpForFaction(faction) + 1);
   } else {
-    if (getCpForFaction(faction) < 1) { playSound('alert'); showToast(`${factionName} CP 不足！`, 'warning'); return; }
-    playSound('crit');
+    if (getCpForFaction(faction) < 1) { playSound(SOUNDS.ALERT); showToast(`${factionName} CP 不足！`, 'warning'); return; }
+    playSound(SOUNDS.CRIT);
     setActivePloys(faction, [ployId]);
     setCpForFaction(faction, getCpForFaction(faction) - 1);
     addLog(`  - ${factionName}激活策略：【${ployName}】！${ployDesc}`);
@@ -2163,7 +2163,7 @@ export function buyPloy(teamOrFaction) {
 }
 
 export function proceedToFirefight() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   hidePhaseOverlay();
   gameState.phase = 'Firefight';
   updateScoresUI();
@@ -2181,7 +2181,7 @@ export function proceedToFirefight() {
 // ==========================================
 
 export function showRuleHelp(actionKey) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const rule = RULE_TEXTS[actionKey];
   if (!rule) return;
   document.getElementById('help-title').textContent = rule.title;
@@ -2192,7 +2192,7 @@ export function showRuleHelp(actionKey) {
 }
 
 export function closeHelpModal() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   document.getElementById('help-modal').style.display = 'none';
   releaseFocusTrap();
 }
@@ -2202,7 +2202,7 @@ export function closeHelpModal() {
 // ==========================================
 
 export function triggerOperativeDeathOverlay(op) {
-  playSound('funeral');
+  playSound(SOUNDS.FUNERAL);
 
   const overlay = document.getElementById('death-overlay');
   const modelName = document.getElementById('death-model-name');
@@ -2225,7 +2225,7 @@ export function triggerOperativeDeathOverlay(op) {
 }
 
 export function confirmOperativeDeath() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   const overlay = document.getElementById('death-overlay');
   if (overlay) {
     overlay.style.display = 'none';
@@ -2422,7 +2422,7 @@ export function renderTurnEndScoringContent() {
 }
 
 export function toggleScoringChecklist(faction, idx) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   if (faction === 'sm') {
     gameState.tempSmChecklist[idx] = !gameState.tempSmChecklist[idx];
     gameState.tempSmObjVp = Math.max(0, gameState.tempSmChecklist.filter(Boolean).length + gameState.tempSmObjManualOffset);
@@ -2434,7 +2434,7 @@ export function toggleScoringChecklist(faction, idx) {
 }
 
 export function adjustScoreTemp(faction, amount) {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
   if (faction === 'sm') {
     gameState.tempSmObjManualOffset += amount;
     gameState.tempSmObjVp = Math.max(0, gameState.tempSmChecklist.filter(Boolean).length + gameState.tempSmObjManualOffset);
@@ -2446,7 +2446,7 @@ export function adjustScoreTemp(faction, amount) {
 }
 
 export function confirmTurnEndScoring() {
-  playSound('crit');
+  playSound(SOUNDS.CRIT);
 
   const smGain = gameState.tempSmKillVp + gameState.tempSmObjVp;
   const pmGain = gameState.tempPmKillVp + gameState.tempPmObjVp;
@@ -2466,7 +2466,7 @@ export function confirmTurnEndScoring() {
 }
 
 export function declareScoreVictory() {
-  playSound('crit');
+  playSound(SOUNDS.CRIT);
 
   const smGain = gameState.tempSmKillVp + gameState.tempSmObjVp;
   const pmGain = gameState.tempPmKillVp + gameState.tempPmObjVp;

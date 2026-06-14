@@ -1,7 +1,60 @@
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
+export const SOUNDS = Object.freeze({
+  CLICK:       'click',
+  SHOOT:       'shoot',
+  CRIT:        'crit',
+  SAVE:        'save',
+  FLESH:       'flesh',
+  BUBBLE:      'bubble',
+  ALERT:       'alert',
+  EPIC_WIN:    'epic_win',
+  EPIC_FAIL:   'epic_fail',
+  FUNERAL:     'funeral',
+  METAL_CLASH: 'metal_clash',
+  HEAVY_STRIKE:'heavy_strike',
+  DICE_ROLL: 'dice_roll'
+});
+
 export { audioCtx };
 
+export function playSoundFromFile(path, volume = 1.0) {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    fetch(path)
+      .then(r => r.arrayBuffer())
+      .then(buf => audioCtx.decodeAudioData(buf))
+      .then(decoded => {
+        const source = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        source.buffer = decoded;
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        source.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start();
+      })
+      .catch(() => {});
+  } catch (e) {}
+}
+
+const BASE = import.meta.env.BASE_URL;
+
+const SOUND_FILES = {
+  [SOUNDS.SHOOT]:       `${BASE}assets/audio/gunshot.wav`,
+  [SOUNDS.METAL_CLASH]: `${BASE}assets/audio/sword_clash.wav`,
+  [SOUNDS.HEAVY_STRIKE]:`${BASE}assets/audio/sword_strike.wav`,
+  [SOUNDS.DICE_ROLL]:   `${BASE}assets/audio/dice_roll.wav`,
+};
+
+export function playSound(type) {
+  if (SOUND_FILES[type]) {
+    playSoundFromFile(SOUND_FILES[type]);
+    return;
+  }
+  console.warn(`No file mapped — sound is currently silent for ${type}.`) 
+}
+
+/*
 export function playSound(type) {
   try {
     if (audioCtx.state === 'suspended') {
@@ -12,12 +65,12 @@ export function playSound(type) {
     osc.connect(gain);
     gain.connect(audioCtx.destination);
 
-    if (type === 'click') {
+    if (type === SOUNDS.CLICK) {
       osc.frequency.setValueAtTime(600, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
       osc.start(); osc.stop(audioCtx.currentTime + 0.08);
-    } else if (type === 'shoot') {
+    } else if (type === SOUNDS.SHOOT) {
       // 激情枪战：连续播放 3 声冲锋枪连射音效
       const now = audioCtx.currentTime;
       const bursts = [0, 0.08, 0.16];
@@ -45,19 +98,19 @@ export function playSound(type) {
         oscNode.connect(gainNode); gainNode.connect(audioCtx.destination);
         oscNode.start(now + delay); oscNode.stop(now + delay + 0.06);
       });
-    } else if (type === 'crit') {
+    } else if (type === SOUNDS.CRIT) {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(880, audioCtx.currentTime);
       osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.08);
       gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
       osc.start(); osc.stop(audioCtx.currentTime + 0.25);
-    } else if (type === 'save') {
+    } else if (type === SOUNDS.SAVE) {
       osc.type = 'sine'; osc.frequency.setValueAtTime(988, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12);
       osc.start(); osc.stop(audioCtx.currentTime + 0.12);
-    } else if (type === 'flesh') {
+    } else if (type === SOUNDS.FLESH) {
       const bufferSize = audioCtx.sampleRate * 0.15;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -71,13 +124,13 @@ export function playSound(type) {
       noiseGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
       noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
       noise.start();
-    } else if (type === 'bubble') {
+    } else if (type === SOUNDS.BUBBLE) {
       osc.type = 'sine'; osc.frequency.setValueAtTime(200, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.06);
       gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.06);
       osc.start(); osc.stop(audioCtx.currentTime + 0.06);
-    } else if (type === 'alert') {
+    } else if (type === SOUNDS.ALERT) {
       osc.type = 'triangle'; osc.frequency.setValueAtTime(330, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
@@ -85,7 +138,7 @@ export function playSound(type) {
     }
 
     // --- 新增音效类型 ---
-    else if (type === 'epic_win') {
+    else if (type === SOUNDS.EPIC_WIN) {
       // 胜利大捷：快速上行大调琶音
       const notes = [523.25, 659.25, 783.99, 1046.50];
       const now = audioCtx.currentTime;
@@ -102,7 +155,7 @@ export function playSound(type) {
         oscNode.start(now + idx * 0.08);
         oscNode.stop(now + idx * 0.08 + 0.22);
       });
-    } else if (type === 'epic_fail') {
+    } else if (type === SOUNDS.EPIC_FAIL) {
       // 砸锅/大悲催：卡通悲情滑音长号效果 (下行弯音)
       const notes = [164.81, 155.56, 146.83, 138.59];
       const now = audioCtx.currentTime;
@@ -127,7 +180,7 @@ export function playSound(type) {
         oscNode.start(startTime);
         oscNode.stop(startTime + duration);
       });
-    } else if (type === 'funeral') {
+    } else if (type === SOUNDS.FUNERAL) {
       // 阵亡送葬曲：庄重悲伤短调
       const notes = [261.63, 261.63, 261.63, 207.65];
       const durations = [0.35, 0.35, 0.35, 0.7];
@@ -150,7 +203,7 @@ export function playSound(type) {
         oscNode.start(startTime);
         oscNode.stop(startTime + dur);
       });
-    } else if (type === 'metal_clash') {
+    } else if (type === SOUNDS.METAL_CLASH) {
       // 金属格挡招架：双音高频清脆撞击
       const now = audioCtx.currentTime;
       const osc1 = audioCtx.createOscillator();
@@ -172,7 +225,7 @@ export function playSound(type) {
       gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
       osc2.connect(gain2); gain2.connect(audioCtx.destination);
       osc2.start(); osc2.stop(now + 0.18);
-    } else if (type === 'heavy_strike') {
+    } else if (type === SOUNDS.HEAVY_STRIKE) {
       // 近战沉重打击：重拳 thud + 撕裂 flesh + 剑刃余音
       const now = audioCtx.currentTime;
       const osc1 = audioCtx.createOscillator();
@@ -210,3 +263,4 @@ export function playSound(type) {
     }
   } catch (e) {}
 }
+*/

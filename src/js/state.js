@@ -1,4 +1,4 @@
-import { playSound } from './audio.js';
+import { playSound, SOUNDS } from './audio.js';
 import { getEnemyFaction, getFactionDisplayName, getTeamSlot } from '../rules/faction.js';
 
 // UI callbacks - set during app initialization to avoid circular deps
@@ -137,7 +137,7 @@ export function hasUsableOperatives(slotOrFaction) {
 }
 
 export function endTurningPoint() {
-  playSound('click');
+  playSound(SOUNDS.CLICK);
 
   // TP5 上限检测：达到第 5 回合后进入最终结算
   if (gameState.turningPoint >= 5) {
